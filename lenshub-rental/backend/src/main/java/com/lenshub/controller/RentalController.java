@@ -1,6 +1,8 @@
 package com.lenshub.controller;
 
 import com.lenshub.dto.CreateRentalRequest;
+import com.lenshub.dto.ExtendRentalRequest;
+import com.lenshub.dto.ReturnRentalRequest;
 import com.lenshub.model.Rental;
 import com.lenshub.service.RentalService;
 import java.util.List;
@@ -21,13 +23,45 @@ public class RentalController {
   @GetMapping
   public Map<String, List<Rental>> listRentals(
       @RequestParam(required = false) String status,
+      @RequestParam(required = false) String category,
       @RequestParam(required = false) String date) {
-    return Map.of("rentals", rentalService.listRentals(status, date));
+    return Map.of("rentals", rentalService.listRentals(status, category, date));
+  }
+
+  @GetMapping("/report")
+  public Map<String, Object> getReturnReport(
+      @RequestParam(required = false) String from,
+      @RequestParam(required = false) String to) {
+    return rentalService.getReturnReport(from, to);
+  }
+
+  @GetMapping("/{id:\\d+}")
+  public Map<String, Object> getRentalDetail(@PathVariable Long id) {
+    return rentalService.getRentalDetail(id);
   }
 
   @PostMapping
   public ResponseEntity<Map<String, Rental>> createRental(@RequestBody CreateRentalRequest request) {
     Rental created = rentalService.createRental(request);
     return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("rental", created));
+  }
+
+  @PostMapping("/{id}/pickup")
+  public Map<String, Rental> pickUpRental(@PathVariable Long id) {
+    return Map.of("rental", rentalService.pickUpRental(id));
+  }
+
+  @PostMapping("/{id}/extend")
+  public Map<String, Object> extendRental(
+      @PathVariable Long id,
+      @RequestBody(required = false) ExtendRentalRequest request) {
+    return rentalService.extendRental(id, request);
+  }
+
+  @PostMapping("/{id}/return")
+  public Map<String, Rental> returnRental(
+      @PathVariable Long id,
+      @RequestBody(required = false) ReturnRentalRequest request) {
+    return Map.of("rental", rentalService.returnRental(id, request));
   }
 }
